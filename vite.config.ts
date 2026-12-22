@@ -1,12 +1,12 @@
 import { defineConfig } from 'vite'
-import vue from '@vitejs/plugin-vue'
+import react from '@vitejs/plugin-react'
 import { viteSingleFile } from 'vite-plugin-singlefile'
 import { readFileSync } from 'node:fs'
 
 export default defineConfig({
   base: './',
   plugins: [
-    vue(),
+    react(),
     viteSingleFile(),
     {
       name: 'include-notices',

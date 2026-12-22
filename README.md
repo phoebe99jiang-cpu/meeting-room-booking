@@ -1,8 +1,10 @@
 # Roomly
 
-[Open the live demo](https://phoebe99jiang-cpu.github.io/meeting-room-booking/)
+**[Open the live demo](https://phoebe99jiang-cpu.github.io/meeting-room-booking/)** · No sign-in required
 
-A meeting room scheduler built with Vue 3, JavaScript and Vite. Find a room, select a start and end slot, and manage your bookings in English or Chinese.
+A meeting room scheduler built with React, TypeScript and Vite. Find a room, select a start and end slot, and manage your bookings in English or Chinese.
+
+The React migration preserves the original booking rules and browser storage format. [Read the migration guide in Chinese](docs/migration.md).
 
 ![Roomly schedule with six meeting rooms and a half-hour grid](docs/schedule.png)
 
@@ -29,12 +31,15 @@ Open the local address Vite prints. Run `npm test` for the unit and storage test
 
 | File | Responsibility |
 | --- | --- |
-| [schedule.js](src/schedule.js) | Local time, sample meetings, free-slot search and validation |
-| [Timeline.vue](src/components/Timeline.vue) | Click and tap selection, fixed room column and scroll controls |
-| [BookingForm.vue](src/components/BookingForm.vue) | Reactive form, capacity checks and conflict feedback |
-| [storage.js](src/storage.js) | IndexedDB transactions, ownership and revision checks |
-| [App.vue](src/App.vue) | Filters, user selection, calendar navigation and tab updates |
-| [schedule.test.js](tests/schedule.test.js) | Time boundaries, overlaps, simultaneous writes and stale edits |
+| [types.ts](src/types.ts) | Typed rooms, selections, persisted bookings, modal states and validation outcomes |
+| [schedule.ts](src/schedule.ts) | Local time, sample meetings, free-slot search and validation |
+| [Timeline.tsx](src/components/Timeline.tsx) | Click and tap selection, fixed room column and scroll controls |
+| [BookingForm.tsx](src/components/BookingForm.tsx) | Controlled fields, capacity checks and conflict feedback |
+| [storage.ts](src/storage.ts) | IndexedDB transactions, ownership and revision checks |
+| [useBookings.ts](src/useBookings.ts) | Clock, tab updates and refresh ordering |
+| [App.tsx](src/App.tsx) | Filters, user selection and calendar navigation |
+| [schedule.test.ts](tests/schedule.test.ts) | Time boundaries, overlaps, simultaneous writes and stale edits |
+| [booking-flow.ts](scripts/booking-flow.ts) | Run `npm run test:browser` after building to test booking and conflict handling in Chrome |
 
 **Time model.** Every date has 18 half-hour cells in Kuala Lumpur time (UTC+8). Index 0 is 09:00 and the exclusive end index 18 is 18:00. A booking that ends at 10:00 can sit next to one starting at 10:00. A selection conflicts when the room and date match and `a.start < b.end && b.start < a.end`. This catches occupied slots even when both endpoints are free.
 
@@ -48,4 +53,4 @@ Open the local address Vite prints. Run `npm test` for the unit and storage test
 
 The rooms, people and meetings are fictional. Room photos are AI-generated. Bookings stay in the current browser and origin. A local file and a localhost URL have separate storage. Switching demo users simulates ownership for this exercise. A shared deployment across devices would require authentication, a server clock and a database that enforces non-overlapping reservations.
 
-See [third-party notices](THIRD_PARTY_NOTICES.txt) for Vue, Lucide and Inter credits.
+The React migration was implemented with AI coding assistance. See [third-party notices](THIRD_PARTY_NOTICES.txt) for React, Lucide and Inter credits.

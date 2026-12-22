@@ -15,14 +15,14 @@ import {
   overlaps,
   findFree,
   pickSlot,
-} from '../src/schedule.js'
-import { commit, read } from '../src/storage.js'
+} from '../src/schedule'
+import { commit, read } from '../src/storage'
 
 const day = '2026-08-31'
 const now = { day, position: 0 }
 const sample = { day, title: 'Design', start: 3, end: 6, room: 0, count: 4 }
 
-const cell = (start, room = 0) => ({ start, room, day })
+const cell = (start: number, room = 0) => ({ start, room, day })
 test('end choices stop at the next meeting, closing time or the two-hour limit', () => {
   assert.equal(latestEnd(cell(1), [sample], now), 3)
   assert.equal(latestEnd(cell(1, 1), [sample], now), 5)
@@ -38,6 +38,7 @@ test('one click selects 30 minutes and a second includes the entire final cell',
   const first = pickSlot(null, cell(2), [], now).selection
   assert.deepEqual(first, { ...cell(2), end: 3 })
   const range = pickSlot(first, cell(4), [], now).selection
+  assert.ok(range)
   assert.deepEqual([time(range.start), time(range.end)], ['10:00', '11:30'])
 })
 test('four slots are allowed, including a booking ending at 18:00', () => {
@@ -50,7 +51,7 @@ test('a fifth slot is rejected without losing the start or preventing a shorter 
   const first = pickSlot(null, cell(0), [], now).selection
   const tooLong = pickSlot(first, cell(4), [], now)
   assert.deepEqual(tooLong, { selection: first, issue: 'duration' })
-  assert.equal(pickSlot(tooLong.selection, cell(3), [], now).selection.end, 4)
+  assert.equal(pickSlot(tooLong.selection, cell(3), [], now).selection?.end, 4)
   assert.equal(validate({ ...sample, start: 0, end: 5 }, [], now), 'duration')
 })
 test('a third click starts over, including inside an existing range or in another room', () => {
@@ -109,7 +110,7 @@ test('intervals are half-open and scoped by date and room', () => {
     [3, 6, true],
     [2, 7, true],
     [4, 5, true],
-  ]) {
+  ] as const) {
     assert.equal(overlaps(sample, { ...sample, start, end }), expected)
   }
   assert.equal(overlaps(sample, { ...sample, room: 1 }), false)
@@ -133,12 +134,13 @@ test('sample meetings stay in range and never overlap', () => {
   }
 })
 test('free-slot search falls back to a single remaining half-hour', () => {
-  assert.equal(findFree(day, rooms, [], { day, position: 17 }).end, 18)
+  assert.equal(findFree(day, rooms, [], { day, position: 17 })?.end, 18)
   assert.equal(findFree(day, rooms, [], { day, position: 18 }), null)
 })
 test('parallel bookings, ownership, stale edits, cancellations and persistence', async () => {
   const d = shiftDay(clock().day, 1)
   const range = findFree(d, rooms, samples(d), clock())
+  assert.ok(range)
   const data = { ...range, title: 'Demo', count: 1 }
   assert.equal(await commit({ ...data, start: 0, end: 5 }, 'A'), 'duration')
   assert.equal((await read()).length, 0)
